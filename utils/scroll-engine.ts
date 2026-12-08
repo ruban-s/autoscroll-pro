@@ -297,7 +297,8 @@ export class ScrollEngine {
   }
 
   private speedToPx(speed: number): number {
-    return 0.5 + (speed / 100) ** 2 * 29.5;
+    // Floor puts speed 1 at ~3 px/s for dense text; speed 100 stays 30 px/frame.
+    return 0.05 + (speed / 100) ** 2 * 29.95;
   }
 
   private getProgress(): number {
