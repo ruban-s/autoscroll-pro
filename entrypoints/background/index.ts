@@ -1,15 +1,8 @@
 import type { ContentType, ResumePosition, ScrollConfig, ScrollState } from "@/types";
 import { RESUME_POSITION_MAX_AGE_MS } from "@/utils/constants";
 import { matchProfile } from "@/utils/profiler";
-import {
-  defaultConfig,
-  profiles,
-  resumePositions,
-  speedZones,
-  tabAutoStartPending,
-  tabContentTypes,
-  tabNextChapter,
-} from "@/utils/storage";
+import { defaultConfig, profiles, resumePositions, speedZones } from "@/utils/storage";
+import { tabAutoStartPending, tabContentTypes, tabNextChapter } from "@/utils/tab-state";
 
 // The MV3 worker is evicted while idle, so its Maps cannot be trusted for
 // toggle state — ask the page, which is the only durable source.
