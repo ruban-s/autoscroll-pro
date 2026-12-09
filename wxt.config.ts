@@ -3,6 +3,11 @@ import { defineConfig } from "wxt";
 
 export default defineConfig({
   modules: ["@wxt-dev/module-react"],
+  zip: {
+    // Tailwind's source scan honours .gitignore; without it AMO's rebuild emits extra CSS.
+    includeSources: ["**/*", ".gitignore"],
+    excludeSources: ["**/*.zip", "temp/**"],
+  },
   vite: () => ({
     plugins: [tailwindcss()],
   }),
