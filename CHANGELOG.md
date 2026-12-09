@@ -2,6 +2,26 @@
 
 All notable changes to AutoScroll Pro are documented here.
 
+## [0.4.0] - 2026-12-08
+
+### Changed
+
+- **The slowest speeds are much slower.** Speed 1 scrolled about 30 px/s, too
+  fast for text-dense pages, because the speed curve sat on a fixed 0.5
+  px-per-frame floor that made speeds 1 to 10 feel the same. The floor is now
+  0.05 px, so speed 1 scrolls about 3 px/s and speed 5 about 7.5 px/s. Speed 100
+  is unchanged; mid-range speeds are a little slower (30 drops from about 189 to
+  165 px/s).
+
+### Fixed
+
+- **Every page logged a storage error.** The content script imported the module
+  that defines the background's `storage.session` items, and WXT reads each item
+  as soon as it is defined. Content scripts cannot reach `storage.session`, so
+  every page load logged `"browser.storage.session" is undefined` on Firefox and
+  `Access to storage is not allowed from this context.` on Chrome, three times.
+  Those items now live in a background-only module.
+
 ## [0.3.1] - 2026-09-11
 
 ### Fixed
