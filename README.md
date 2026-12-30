@@ -88,7 +88,7 @@ These can be remapped in your browser's extension shortcut settings.
 
 ## Contributing
 
-If you find a bug or want to add support for a specific site, feel free to open an issue or PR. The content detection lives in `utils/manga-detector.ts`, `utils/blog-parser.ts`, and `utils/pdf-handler.ts` — adding new site patterns is usually just a regex.
+If you find a bug or want to add support for a specific site, feel free to open an issue or PR. The content detection lives in `utils/manga-detector.ts`, `utils/blog-parser.ts`, and `utils/pdf-handler.ts` — adding new site patterns is usually just a regex. Auto-advance finds its next link in `utils/next-link.ts`.
 
 ## License
 

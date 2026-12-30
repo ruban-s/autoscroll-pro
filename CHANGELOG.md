@@ -2,6 +2,29 @@
 
 All notable changes to AutoScroll Pro are documented here.
 
+## [Unreleased]
+
+### Changed
+
+- **Auto-advance works beyond manga sites.** The next link was only looked for on
+  pages detected as manga, and only if it said "next chapter". It is now found on
+  any page, from chapter wording in eight languages, `rel="next"`, a plain "Next"
+  label, a next icon or image, page numbers, or a button that carries a URL. With auto-advance on, this includes the next
+  post on blogs and the next page of listings.
+
+### Fixed
+
+- Auto-advance missed next links that the page added after loading. The link is
+  now looked up when the scroll ends.
+- Auto-advance ignored `http://` next links on `https://` pages of the same site.
+  They now open over `https://`.
+- The scroll timer running out no longer opens the next chapter.
+- Auto-advance skipped chapters that had been read before. A finished page was
+  saved at its bottom, so it reopened there and counted as finished again. It is
+  now saved at its start.
+- Auto-advance no longer skips pages that open at their end, such as short pages
+  or any page when scrolling up.
+
 ## [0.4.0] - 2026-12-08
 
 ### Changed
