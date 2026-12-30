@@ -107,12 +107,13 @@ export default defineContentScript({
 
     // Must be the element the engine actually scrolls; on app-shell and reader
     // layouts the document never moves, so reading it saves a permanent zero.
-    function savePosition() {
+    // A finished page is saved at its start, so opening it again reads it afresh.
+    function savePosition(finished = false) {
       const el = engine.getScrollTarget();
       const pos: ResumePosition = {
         url: location.href,
-        scrollTop: el.scrollTop,
-        scrollLeft: el.scrollLeft,
+        scrollTop: finished ? 0 : el.scrollTop,
+        scrollLeft: finished ? 0 : el.scrollLeft,
         timestamp: Date.now(),
       };
       browser.runtime.sendMessage({ type: "resume:save", data: pos }).catch(() => {});
@@ -141,7 +142,7 @@ export default defineContentScript({
         wasScrolling = state.isScrolling;
       },
       onFinished: (reachedEnd) => {
-        savePosition();
+        savePosition(reachedEnd);
         updateFocusMode(false);
         // Looked up now, not at load: many readers render their nav late.
         const nextUrl = reachedEnd ? findNextLink(document, location.href) : undefined;
