@@ -2,7 +2,7 @@ import type { ContentType, ResumePosition, ScrollConfig, ScrollState } from "@/t
 import { RESUME_POSITION_MAX_AGE_MS } from "@/utils/constants";
 import { matchProfile } from "@/utils/profiler";
 import { defaultConfig, profiles, resumePositions, speedZones } from "@/utils/storage";
-import { tabAutoStartPending, tabContentTypes, tabNextChapter } from "@/utils/tab-state";
+import { tabAutoStartPending, tabContentTypes } from "@/utils/tab-state";
 
 // The MV3 worker is evicted while idle, so its Maps cannot be trusted for
 // toggle state — ask the page, which is the only durable source.
@@ -155,7 +155,7 @@ export default defineBackground(() => {
         break;
       }
       case "scroll:finished":
-        advanceOrClear(tabId);
+        advanceOrClear(tabId, (message.data as { nextUrl?: string } | undefined)?.nextUrl);
         break;
       case "scroll:interactionPause":
         setBadge(tabId, "||", "#f59e0b");
@@ -167,7 +167,6 @@ export default defineBackground(() => {
             type: ContentType;
             confidence: number;
             url: string;
-            nextChapterUrl?: string;
           },
         );
         break;
@@ -200,18 +199,13 @@ export default defineBackground(() => {
     }
   });
 
-  async function advanceOrClear(tabId: number) {
+  async function advanceOrClear(tabId: number, nextUrl?: string) {
     await setBadge(tabId, "");
 
-    const next = await tabNextChapter.getValue();
-    const nextUrl = next[tabId];
-    if (!nextUrl) return;
+    if (!nextUrl || !/^https?:/.test(nextUrl)) return;
 
     const config = await defaultConfig.getValue();
     if (!config.autoAdvanceEnabled) return;
-
-    delete next[tabId];
-    await tabNextChapter.setValue(next);
 
     const pending = await tabAutoStartPending.getValue();
     await tabAutoStartPending.setValue([...new Set([...pending, tabId])]);
@@ -222,26 +216,11 @@ export default defineBackground(() => {
 
   async function recordDetection(
     tabId: number,
-    detected: { type: ContentType; confidence: number; url: string; nextChapterUrl?: string },
+    detected: { type: ContentType; confidence: number; url: string },
   ) {
     const types = await tabContentTypes.getValue();
     types[tabId] = detected.type;
     await tabContentTypes.setValue(types);
-
-    if (detected.nextChapterUrl && detected.url) {
-      try {
-        const next = new URL(detected.nextChapterUrl, detected.url);
-        const current = new URL(detected.url);
-        if (
-          (next.protocol === "http:" || next.protocol === "https:") &&
-          next.origin === current.origin
-        ) {
-          const all = await tabNextChapter.getValue();
-          all[tabId] = next.href;
-          await tabNextChapter.setValue(all);
-        }
-      } catch {}
-    }
 
     const zones = await speedZones.getValue();
     const zoneSpeed = zones[detected.type];
@@ -274,16 +253,13 @@ export default defineBackground(() => {
   });
 
   browser.tabs.onRemoved.addListener(async (tabId) => {
-    const [types, next, pending] = await Promise.all([
+    const [types, pending] = await Promise.all([
       tabContentTypes.getValue(),
-      tabNextChapter.getValue(),
       tabAutoStartPending.getValue(),
     ]);
     delete types[tabId];
-    delete next[tabId];
     await Promise.all([
       tabContentTypes.setValue(types),
-      tabNextChapter.setValue(next),
       tabAutoStartPending.setValue(pending.filter((id) => id !== tabId)),
     ]);
   });

@@ -1,5 +1,6 @@
 import type { ResumePosition, ScrollConfig } from "@/types";
 import { detectContentType } from "@/utils/content-detector";
+import { findNextLink } from "@/utils/next-link";
 import { ContainerPicker } from "@/utils/picker";
 import { ScrollEngine } from "@/utils/scroll-engine";
 import { defaultConfig, siteContainers, siteSpeeds } from "@/utils/storage";
@@ -49,7 +50,6 @@ export default defineContentScript({
             type: detection.type,
             confidence: detection.confidence,
             url: location.href,
-            nextChapterUrl: detection.metadata.nextChapterUrl,
           },
         })
         .catch(() => {});
@@ -140,10 +140,12 @@ export default defineContentScript({
         }
         wasScrolling = state.isScrolling;
       },
-      onFinished: () => {
+      onFinished: (reachedEnd) => {
         savePosition();
         updateFocusMode(false);
-        browser.runtime.sendMessage({ type: "scroll:finished" }).catch(() => {});
+        // Looked up now, not at load: many readers render their nav late.
+        const nextUrl = reachedEnd ? findNextLink(document, location.href) : undefined;
+        browser.runtime.sendMessage({ type: "scroll:finished", data: { nextUrl } }).catch(() => {});
       },
       onInteractionPause: () => {
         browser.runtime.sendMessage({ type: "scroll:interactionPause" }).catch(() => {});

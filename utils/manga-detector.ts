@@ -27,12 +27,9 @@ const READER_SELECTORS = [
   "#content-chapter",
 ];
 
-const NEXT_CHAPTER_PATTERNS = /next\s*chapter|next\s*ep|다음\s*화|次.*話|siguiente/i;
-
 export function detectManga(doc: Document, url: string): DetectionResult | null {
   let confidence = 0;
   let scrollContainer: string | undefined;
-  let nextChapterUrl: string | undefined;
 
   for (const pattern of MANGA_URL_PATTERNS) {
     if (pattern.test(url)) {
@@ -62,14 +59,6 @@ export function detectManga(doc: Document, url: string): DetectionResult | null 
     confidence += 0.3;
   }
 
-  const links = doc.querySelectorAll("a");
-  for (const link of links) {
-    if (NEXT_CHAPTER_PATTERNS.test(link.textContent || "")) {
-      nextChapterUrl = link.href;
-      break;
-    }
-  }
-
   if (confidence < 0.3) return null;
 
   return {
@@ -77,7 +66,6 @@ export function detectManga(doc: Document, url: string): DetectionResult | null 
     confidence: Math.min(confidence, 1),
     metadata: {
       scrollContainer,
-      nextChapterUrl,
     },
   };
 }

@@ -10,10 +10,6 @@ export const tabContentTypes = storage.defineItem<Record<number, ContentType>>(
   { fallback: {} },
 );
 
-export const tabNextChapter = storage.defineItem<Record<number, string>>("session:tabNextChapter", {
-  fallback: {},
-});
-
 export const tabAutoStartPending = storage.defineItem<number[]>("session:tabAutoStartPending", {
   fallback: [],
 });

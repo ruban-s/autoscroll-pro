@@ -5,7 +5,6 @@ export interface DetectionResult {
   confidence: number;
   metadata: {
     scrollContainer?: string;
-    nextChapterUrl?: string;
     articleSections?: number;
     isPdfEmbed?: boolean;
   };

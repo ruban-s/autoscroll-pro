@@ -49,6 +49,7 @@ export class ScrollEngine {
   private hintElement: Element | null = null;
   private target: Element | null = null;
   private subPixel = 0;
+  private moved = false;
   private endSinceMs = 0;
   private lastGrowthMs = 0;
   private lastScrollSize = 0;
@@ -56,7 +57,7 @@ export class ScrollEngine {
   private snapPrevious = "";
   private lastEmitTime = 0;
   private onStateChange?: (state: ScrollState) => void;
-  private onFinished?: () => void;
+  private onFinished?: (reachedEnd: boolean) => void;
   private onInteractionPause?: () => void;
   private contentType: ContentType = "general";
 
@@ -67,7 +68,9 @@ export class ScrollEngine {
 
   setCallbacks(cbs: {
     onStateChange?: (state: ScrollState) => void;
-    onFinished?: () => void;
+    // False when the timer ran out or this run never moved the page. Auto-advance
+    // relies on it: a page that opens at its end would otherwise be skipped.
+    onFinished?: (reachedEnd: boolean) => void;
     onInteractionPause?: () => void;
   }) {
     this.onStateChange = cbs.onStateChange;
@@ -88,6 +91,7 @@ export class ScrollEngine {
     if (this.scrolling) return;
     this.scrolling = true;
     this.pausedByInteraction = false;
+    this.moved = false;
 
     if (this.config.autoPauseOnInteraction) {
       this.attachInteractionListeners();
@@ -182,7 +186,7 @@ export class ScrollEngine {
 
     if (this.config.timerEnabled && this.elapsedMs >= this.config.timerDurationMs) {
       this.stop();
-      this.onFinished?.();
+      this.onFinished?.(false);
       return;
     }
 
@@ -200,7 +204,7 @@ export class ScrollEngine {
         this.restart();
       } else {
         this.stop();
-        this.onFinished?.();
+        this.onFinished?.(this.moved);
         return;
       }
     }
@@ -231,7 +235,7 @@ export class ScrollEngine {
 
       if (this.config.timerEnabled && this.elapsedMs >= this.config.timerDurationMs) {
         this.stop();
-        this.onFinished?.();
+        this.onFinished?.(false);
         return;
       }
 
@@ -243,7 +247,7 @@ export class ScrollEngine {
           this.restart();
         } else {
           this.stop();
-          this.onFinished?.();
+          this.onFinished?.(this.moved);
         }
       }
     }, this.config.stepInterval);
@@ -260,11 +264,10 @@ export class ScrollEngine {
 
     // "instant" overrides a page's CSS scroll-behavior: smooth, which would
     // otherwise animate — and fight — every per-frame step.
-    el.scrollTo(
-      this.isVertical()
-        ? { top: el.scrollTop + whole, behavior: "instant" }
-        : { left: el.scrollLeft + whole, behavior: "instant" },
-    );
+    const axis = this.isVertical() ? "scrollTop" : "scrollLeft";
+    const from = el[axis];
+    el.scrollTo({ [this.isVertical() ? "top" : "left"]: from + whole, behavior: "instant" });
+    if (el[axis] !== from) this.moved = true;
   }
 
   private isVertical(): boolean {

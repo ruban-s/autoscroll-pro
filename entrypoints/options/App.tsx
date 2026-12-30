@@ -189,7 +189,7 @@ function GeneralSettings() {
         />
         <Toggle
           label="Auto-advance chapters"
-          description="Navigate to next chapter when scroll reaches the end (manga/manhwa)"
+          description="Open the next chapter or page when the scroll reaches the end"
           checked={config.autoAdvanceEnabled}
           onChange={(v) => setConfig({ ...config, autoAdvanceEnabled: v })}
         />
